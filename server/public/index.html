@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Exercise Tracker</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      min-height: 100vh;
+      padding: 20px;
+    }
+
+    .container {
+      max-width: 900px;
+      margin: 0 auto;
+    }
+
+    h1 {
+      text-align: center;
+      color: white;
+      margin-bottom: 40px;
+      font-size: 2.5em;
+      text-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+    }
+
+    .card {
+      background: white;
+      border-radius: 10px;
+      padding: 30px;
+      margin-bottom: 30px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+    }
+
+    .card h2 {
+      color: #333;
+      margin-bottom: 20px;
+      border-bottom: 2px solid #667eea;
+      padding-bottom: 10px;
+    }
+
+    .form-group {
+      margin-bottom: 15px;
+    }
+
+    label {
+      display: block;
+      margin-bottom: 5px;
+      color: #333;
+      font-weight: 500;
+    }
+
+    input[type="text"],
+    input[type="number"],
+    input[type="date"],
+    select {
+      width: 100%;
+      padding: 10px;
+      border: 1px solid #ddd;
+      border-radius: 5px;
+      font-size: 1em;
+      font-family: inherit;
+      transition: border-color 0.3s;
+    }
+
+    input[type="text"]:focus,
+    input[type="number"]:focus,
+    input[type="date"]:focus,
+    select:focus {
+      outline: none;
+      border-color: #667eea;
+      box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+    }
+
+    button {
+      background: #667eea;
+      color: white;
+      padding: 12px 30px;
+      border: none;
+      border-radius: 5px;
+      font-size: 1em;
+      cursor: pointer;
+      font-weight: 600;
+      transition: background 0.3s, transform 0.2s;
+    }
+
+    button:hover {
+      background: #5568d3;
+      transform: translateY(-2px);
+    }
+
+    button:active {
+      transform: translateY(0);
+    }
+
+    .user-list {
+      display: grid;
+      gap: 10px;
+    }
+
+    .user-item {
+      background: #f5f5f5;
+      padding: 15px;
+      border-radius: 5px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-left: 4px solid #667eea;
+    }
+
+    .user-name {
+      color: #333;
+      font-weight: 500;
+    }
+
+    .user-id {
+      color: #999;
+      font-size: 0.9em;
+    }
+
+    .success-message {
+      background: #d4edda;
+      color: #155724;
+      padding: 15px;
+      border-radius: 5px;
+      margin-bottom: 20px;
+      display: none;
+    }
+
+    .error-message {
+      background: #f8d7da;
+      color: #721c24;
+      padding: 15px;
+      border-radius: 5px;
+      margin-bottom: 20px;
+      display: none;
+    }
+
+    .log-entry {
+      background: #f9f9f9;
+      padding: 15px;
+      margin: 10px 0;
+      border-radius: 5px;
+      border-left: 4px solid #667eea;
+    }
+
+    .log-entry p {
+      margin: 5px 0;
+      color: #333;
+    }
+
+    .log-entry strong {
+      color: #667eea;
+    }
+
+    @media (max-width: 768px) {
+      h1 {
+        font-size: 1.8em;
+      }
+
+      .card {
+        padding: 20px;
+      }
+
+      .user-item {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>⏱️ Exercise Tracker</h1>
+
+    <!-- Create User Card -->
+    <div class="card">
+      <h2>Create New User</h2>
+      <div class="success-message" id="userSuccess"></div>
+      <div class="error-message" id="userError"></div>
+      <form id="userForm">
+        <div class="form-group">
+          <label for="username">Username:</label>
+          <input type="text" id="username" name="username" placeholder="Enter username" required>
+        </div>
+        <button type="submit">Create User</button>
+      </form>
+    </div>
+
+    <!-- Users List Card -->
+    <div class="card">
+      <h2>All Users</h2>
+      <div class="user-list" id="usersList">
+        <p style="color: #999;">No users yet. Create one above!</p>
+      </div>
+    </div>
+
+    <!-- Add Exercise Card -->
+    <div class="card">
+      <h2>Add Exercise</h2>
+      <div class="success-message" id="exerciseSuccess"></div>
+      <div class="error-message" id="exerciseError"></div>
+      <form id="exerciseForm">
+        <div class="form-group">
+          <label for="userId">Select User:</label>
+          <select id="userId" name="userId" required>
+            <option value="">-- Choose a user --</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="description">Description:</label>
+          <input type="text" id="description" name="description" placeholder="e.g., Running" required>
+        </div>
+        <div class="form-group">
+          <label for="duration">Duration (minutes):</label>
+          <input type="number" id="duration" name="duration" placeholder="e.g., 30" required>
+        </div>
+        <div class="form-group">
+          <label for="date">Date (optional):</label>
+          <input type="date" id="date" name="date">
+        </div>
+        <button type="submit">Add Exercise</button>
+      </form>
+    </div>
+
+    <!-- View Logs Card -->
+    <div class="card">
+      <h2>View Exercise Log</h2>
+      <div class="success-message" id="logsSuccess"></div>
+      <div class="error-message" id="logsError"></div>
+      <form id="logsForm">
+        <div class="form-group">
+          <label for="logUserId">Select User:</label>
+          <select id="logUserId" name="logUserId" required>
+            <option value="">-- Choose a user --</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="fromDate">From Date (optional):</label>
+          <input type="date" id="fromDate" name="fromDate">
+        </div>
+        <div class="form-group">
+          <label for="toDate">To Date (optional):</label>
+          <input type="date" id="toDate" name="toDate">
+        </div>
+        <div class="form-group">
+          <label for="limitValue">Limit (optional):</label>
+          <input type="number" id="limitValue" name="limitValue" placeholder="e.g., 10">
+        </div>
+        <button type="submit">View Log</button>
+      </form>
+      <div id="logsDisplay"></div>
+    </div>
+  </div>
+
+  <script>
+    const API_URL = '/api';
+
+    // Load users on page load
+    document.addEventListener('DOMContentLoaded', loadUsers);
+
+    // Create User
+    document.getElementById('userForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const username = document.getElementById('username').value;
+
+      try {
+        const response = await fetch(`${API_URL}/users`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+          body: new URLSearchParams({ username })
+        });
+
+        const data = await response.json();
+
+        if (!response.ok) throw new Error(data.error || 'Failed to create user');
+
+        showMessage('userSuccess', `User "${data.username}" created successfully!`);
+        document.getElementById('userForm').reset();
+        loadUsers();
+      } catch (error) {
+        showMessage('userError', error.message, true);
+      }
+    });
+
+    // Load and display all users
+    async function loadUsers() {
+      try {
+        const response = await fetch(`${API_URL}/users`);
+        const users = await response.json();
+
+        if (!Array.isArray(users)) throw new Error('Invalid response');
+
+        const usersList = document.getElementById('usersList');
+        const userSelect = document.getElementById('userId');
+        const logUserSelect = document.getElementById('logUserId');
+
+        // Clear selects but keep placeholder
+        userSelect.innerHTML = '<option value="">-- Choose a user --</option>';
+        logUserSelect.innerHTML = '<option value="">-- Choose a user --</option>';
+
+        if (users.length === 0) {
+          usersList.innerHTML = '<p style="color: #999;">No users yet. Create one above!</p>';
+          return;
+        }
+
+        usersList.innerHTML = users.map(user => `
+          <div class="user-item">
+            <div>
+              <p class="user-name">${user.username}</p>
+              <p class="user-id">ID: ${user._id}</p>
+            </div>
+          </div>
+        `).join('');
+
+        users.forEach(user => {
+          const option = document.createElement('option');
+          option.value = user._id;
+          option.textContent = user.username;
+          userSelect.appendChild(option);
+
+          const logOption = document.createElement('option');
+          logOption.value = user._id;
+          logOption.textContent = user.username;
+          logUserSelect.appendChild(logOption);
+        });
+      } catch (error) {
+        console.error('Error loading users:', error);
+      }
+    }
+
+    // Add Exercise
+    document.getElementById('exerciseForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const userId = document.getElementById('userId').value;
+      const description = document.getElementById('description').value;
+      const duration = document.getElementById('duration').value;
+      const date = document.getElementById('date').value;
+
+      try {
+        const body = new URLSearchParams({ description, duration });
+        if (date) body.append('date', date);
+
+        const response = await fetch(`${API_URL}/users/${userId}/exercises`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+          body
+        });
+
+        const data = await response.json();
+
+        if (!response.ok) throw new Error(data.error || 'Failed to add exercise');
+
+        showMessage('exerciseSuccess', `Exercise added for ${data.username}!`);
+        document.getElementById('exerciseForm').reset();
+      } catch (error) {
+        showMessage('exerciseError', error.message, true);
+      }
+    });
+
+    // View Log
+    document.getElementById('logsForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const userId = document.getElementById('logUserId').value;
+      const fromDate = document.getElementById('fromDate').value;
+      const toDate = document.getElementById('toDate').value;
+      const limit = document.getElementById('limitValue').value;
+
+      try {
+        let url = `${API_URL}/users/${userId}/logs`;
+        const params = new URLSearchParams();
+
+        if (fromDate) params.append('from', fromDate);
+        if (toDate) params.append('to', toDate);
+        if (limit) params.append('limit', limit);
+
+        if (params.toString()) url += '?' + params.toString();
+
+        const response = await fetch(url);
+        const data = await response.json();
+
+        if (!response.ok) throw new Error(data.error || 'Failed to load log');
+
+        displayLog(data);
+      } catch (error) {
+        showMessage('logsError', error.message, true);
+      }
+    });
+
+    function displayLog(logData) {
+      const logsDisplay = document.getElementById('logsDisplay');
+
+      if (!logData.log || logData.log.length === 0) {
+        logsDisplay.innerHTML = '<p style="color: #999; margin-top: 20px;">No exercises found.</p>';
+        return;
+      }
+
+      let html = `
+        <div style="margin-top: 20px;">
+          <h3 style="color: #333; margin-bottom: 10px;">${logData.username}'s Exercise Log</h3>
+          <p style="color: #666; margin-bottom: 15px;">
+            <strong>Total Exercises:</strong> ${logData.count}
+          </p>
+      `;
+
+      html += logData.log.map(exercise => `
+        <div class="log-entry">
+          <p><strong>Description:</strong> ${exercise.description}</p>
+          <p><strong>Duration:</strong> ${exercise.duration} minutes</p>
+          <p><strong>Date:</strong> ${exercise.date}</p>
+        </div>
+      `).join('');
+
+      html += '</div>';
+
+      logsDisplay.innerHTML = html;
+    }
+
+    function showMessage(elementId, message, isError = false) {
+      const element = document.getElementById(elementId);
+      element.textContent = message;
+      element.style.display = 'block';
+
+      setTimeout(() => {
+        element.style.display = 'none';
+      }, 5000);
+    }
+  </script>
+</body>
+</html>
